@@ -83,6 +83,25 @@ The shared request is fetched once per invocation, and its final URL after redir
 
 For a standalone URL source, continue using `type = "url"`; it retrieves independently. Request definitions currently support URL retrieval.
 
+## Generate a request project
+
+Create a new folder containing a shared request definition, a starter consumer, and a short README:
+
+```bash
+tokenroll init poetry-com --url https://www.poetry.com/random.php
+```
+
+This creates:
+
+```text
+poetry-com/
+├── request.roller
+├── source.roller
+└── README.md
+```
+
+The starter consumer retrieves the complete normalized page. Copy it to make additional consumers, then add section markers when you want to extract particular parts of the page. The generator will not overwrite an existing folder.
+
 ## Output object
 
 A `TokenRoll` contains:

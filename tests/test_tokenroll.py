@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from tokenroll import TokenRoll, TokenRoller, load_roller, load_rollers, parse_roller_file
 from tokenroll.linguistics import estimate_syllables, split_ideas, tokenize
+from tokenroll.generator import create_project
 from tokenroll.sources import _ReadableText, _extract_section
 
 
@@ -41,6 +42,28 @@ class RollerTests(unittest.TestCase):
         restored = TokenRoll.from_dict(result.to_dict())
         self.assertEqual(restored.name, "test")
         self.assertEqual(restored.ideas[0].text, "Rain falls.")
+
+
+class GeneratorTests(unittest.TestCase):
+    def test_create_project_writes_request_consumer_and_readme(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = create_project("sample-site", "https://example.com/page", parent=directory)
+            request = (folder / "request.roller").read_text(encoding="utf-8")
+            consumer = (folder / "source.roller").read_text(encoding="utf-8")
+            self.assertIn('name = "sample-site"', request)
+            self.assertIn('type = "request"', consumer)
+            self.assertTrue((folder / "README.md").is_file())
+
+    def test_create_project_refuses_existing_folder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "existing").mkdir()
+            with self.assertRaises(FileExistsError):
+                create_project("existing", "https://example.com", parent=directory)
+
+    def test_create_project_rejects_invalid_url(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                create_project("sample", "file:///etc/passwd", parent=directory)
 
 
 class RollerFileTests(unittest.TestCase):

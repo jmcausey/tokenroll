@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 
 from tokenroll.rollerfile import load_rollers
+from tokenroll.generator import create_project
 
 
 def _render_text(result) -> str:
@@ -26,7 +28,24 @@ def _render_text(result) -> str:
     return "\n".join(lines)
 
 
+def _init_main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(prog="tokenroll init", description="Create a request and starter consumer folder.")
+    parser.add_argument("name", help="new folder name")
+    parser.add_argument("--url", required=True, help="HTTP(S) URL for the shared request")
+    args = parser.parse_args(argv)
+    try:
+        folder = create_project(args.name, args.url)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(f"Created {folder}")
+    print(f"Run: tokenroll {folder}/request.roller {folder}/source.roller")
+
+
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "init":
+        _init_main(sys.argv[2:])
+        return
+
     parser = argparse.ArgumentParser(
         prog="tokenroll",
         description="Retrieve source material and return structured ideas and tokens.",
