@@ -4,7 +4,7 @@ troll files - instructions for retrieving data. custom file configuration
   language simplifying the creation of custom scrapers 
 
 # SCRAPER - OPTIONS - TROLL_FILE -> RETURN OBJECT
-# tokenroll --token-scope=21 news.headlines.google.troll
+# tokenroll --token-scope=21 news.headlines.google.roll
 
 # OBJECT
 IDEAS  |  Tokens  |  Syllables
@@ -15,4 +15,4 @@ Syllables - syllable count of tokens
 
 Output types - 
   syllabicated as in 19 syllables to produce 5-7-7 haiku
-  token scope, i.e.; 11 word scope option, or variable option tokenroll -s 21 s.troll
+  token scope, i.e.; 11 word scope option, syllable-scope
