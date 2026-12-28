@@ -1,0 +1,73 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from tokenroll import TokenRoll, TokenRoller, load_roll
+from tokenroll.linguistics import estimate_syllables, split_ideas, tokenize
+
+
+class LinguisticTests(unittest.TestCase):
+    def test_tokenize_normalizes_words(self):
+        self.assertEqual(tokenize("River's edge, cold wind!"), ["river's", "edge", "cold", "wind"])
+
+    def test_syllable_estimate(self):
+        self.assertEqual(estimate_syllables("frost"), 1)
+        self.assertEqual(estimate_syllables("valley"), 2)
+
+    def test_split_ideas(self):
+        self.assertEqual(len(split_ideas("Rain falls. Wind rises!")), 2)
+
+
+class RollerTests(unittest.TestCase):
+    def test_roll_returns_ideas_and_ranked_tokens(self):
+        result = TokenRoller().roll_text(
+            "Rain covers the window. Rain fills the river.",
+            name="weather",
+        )
+        self.assertEqual(len(result.ideas), 2)
+        rain = next(token for token in result.tokens if token.text == "rain")
+        self.assertEqual(rain.count, 2)
+        self.assertEqual(len(rain.ideas), 2)
+
+    def test_token_scope(self):
+        result = TokenRoller().roll_text(
+            "Rain covers the window. Wind fills the valley.",
+            token_scope=2,
+        )
+        self.assertEqual(len(result.tokens), 2)
+
+    def test_syllable_scope(self):
+        result = TokenRoller().roll_text(
+            "Rain covers the window. Wind fills the valley.",
+            syllable_scope=2,
+        )
+        self.assertLessEqual(result.syllable_count, 2)
+
+    def test_json_round_trip(self):
+        result = TokenRoller().roll_text("Rain falls.", name="test")
+        restored = TokenRoll.from_dict(result.to_dict())
+        self.assertEqual(restored.name, "test")
+        self.assertEqual(restored.ideas[0].text, "Rain falls.")
+
+
+class TrollFileTests(unittest.TestCase):
+    def test_load_roll_relative_text_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "source.txt").write_text(
+                "Rain covers the window. Wind crosses the valley.",
+                encoding="utf-8",
+            )
+            (root / "sample.roll").write_text(
+                '[roll]\nname = "sample"\ntoken_scope = 5\n\n'
+                '[source]\ntype = "text"\nlocation = "source.txt"\n',
+                encoding="utf-8",
+            )
+            result = load_roll(root / "sample.roll")
+        self.assertEqual(result.name, "sample")
+        self.assertLessEqual(len(result.tokens), 5)
+        self.assertEqual(len(result.ideas), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

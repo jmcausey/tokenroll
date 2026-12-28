@@ -1,0 +1,9 @@
+[roll]
+name = "news-sample"
+token_scope = 21
+min_token_length = 3
+stop_words = ["after", "across", "toward"]
+
+[source]
+type = "text"
+location = "news.txt"
