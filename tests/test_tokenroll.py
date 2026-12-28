@@ -4,6 +4,7 @@ from pathlib import Path
 
 from tokenroll import TokenRoll, TokenRoller, load_roller, parse_roller_file
 from tokenroll.linguistics import estimate_syllables, split_ideas, tokenize
+from tokenroll.sources import _extract_section
 
 
 class LinguisticTests(unittest.TestCase):
@@ -67,6 +68,27 @@ class RollerFileTests(unittest.TestCase):
         self.assertEqual(result.name, "sample")
         self.assertLessEqual(len(result.tokens), 5)
         self.assertEqual(len(result.ideas), 2)
+
+    def test_extract_url_section_between_markers(self):
+        source = "header Rate: poem title and lines Font size: footer"
+        self.assertEqual(
+            _extract_section(
+                source,
+                section="poem",
+                start_after="Rate:",
+                stop_before="Font size:",
+            ),
+            "poem title and lines",
+        )
+
+    def test_extract_url_section_reports_missing_marker(self):
+        with self.assertRaisesRegex(ValueError, "start marker"):
+            _extract_section(
+                "page without the expected heading",
+                section="comments",
+                start_after="Comments",
+                stop_before="Footer",
+            )
 
     def test_parse_roller_file(self):
         with tempfile.TemporaryDirectory() as directory:

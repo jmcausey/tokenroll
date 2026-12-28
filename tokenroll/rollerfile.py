@@ -30,6 +30,21 @@ def parse_roller_file(path: str | Path) -> dict[str, Any]:
 
     if source["type"] == "text":
         source["location"] = str((roller_path.parent / source["location"]).resolve())
+    if source["type"] == "url":
+        section = source.get("section")
+        start_after = source.get("start_after")
+        stop_before = source.get("stop_before")
+        if section is not None and (
+            not isinstance(section, str) or not section.strip()
+            or not isinstance(start_after, str) or not start_after.strip()
+            or not isinstance(stop_before, str) or not stop_before.strip()
+        ):
+            raise ValueError(
+                "URL section extraction requires non-empty [source].section, "
+                "[source].start_after, and [source].stop_before strings."
+            )
+        if section is None and (start_after is not None or stop_before is not None):
+            raise ValueError("[source].start_after and stop_before require [source].section.")
     return config
 
 
@@ -47,7 +62,12 @@ def load_roller(
     if source_config["type"] == "text":
         text, source_ref = read_text_file(source_config["location"])
     else:
-        text, source_ref = read_url(source_config["location"])
+        text, source_ref = read_url(
+            source_config["location"],
+            section=source_config.get("section"),
+            start_after=source_config.get("start_after"),
+            stop_before=source_config.get("stop_before"),
+        )
 
     effective_token_scope = token_scope if token_scope is not None else roll_config.get("token_scope")
     effective_syllable_scope = syllable_scope if syllable_scope is not None else roll_config.get("syllable_scope")

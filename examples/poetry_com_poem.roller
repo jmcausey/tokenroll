@@ -1,0 +1,10 @@
+[roll]
+name = "poetry-com-poem"
+min_token_length = 2
+
+[source]
+type = "url"
+location = "https://www.poetry.com/random.php"
+section = "poem"
+start_after = "Rate:"
+stop_before = "Font size:"

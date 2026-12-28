@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -20,7 +21,7 @@ class _ReadableText(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag.lower() in self.ignored:
             self.depth += 1
-        elif tag.lower() in {"p", "div", "article", "section", "li", "h1", "h2", "h3", "br"}:
+        elif tag.lower() in {"p", "div", "article", "section", "li", "h1", "h2", "h3", "h4", "h5", "br"}:
             self.parts.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
@@ -34,14 +35,54 @@ class _ReadableText(HTMLParser):
             self.parts.append(data.strip())
 
 
+def _extract_section(
+    text: str,
+    *,
+    section: str,
+    start_after: str,
+    stop_before: str,
+) -> str:
+    """Extract text between two literal markers, without site-specific rules."""
+    normalized = re.sub(r"\s+", " ", text)
+    lowered = normalized.casefold()
+    start = lowered.find(start_after.casefold())
+    if start < 0:
+        raise ValueError(
+            f"Could not find the start marker for URL section {section!r}: {start_after!r}"
+        )
+    start += len(start_after)
+    end = lowered.find(stop_before.casefold(), start)
+    if end < 0:
+        raise ValueError(
+            f"Could not find the end marker for URL section {section!r}: {stop_before!r}"
+        )
+    extracted = normalized[start:end].strip()
+    if not extracted:
+        raise ValueError(f"URL section {section!r} was empty.")
+    return extracted
+
+
 def read_text_file(location: str | Path) -> tuple[str, str]:
     path = Path(location).expanduser()
     return path.read_text(encoding="utf-8"), str(path.resolve())
 
 
-def read_url(url: str, timeout: int = 20) -> tuple[str, str]:
+def read_url(
+    url: str,
+    timeout: int = 20,
+    *,
+    section: str | None = None,
+    start_after: str | None = None,
+    stop_before: str | None = None,
+) -> tuple[str, str]:
+    """Retrieve a URL and optionally extract a section between text markers."""
     if not url.lower().startswith(("http://", "https://")):
         raise ValueError("URL sources must use http:// or https://")
+    if section is not None and (not start_after or not stop_before):
+        raise ValueError("URL section extraction requires both start_after and stop_before markers.")
+    if section is None and (start_after is not None or stop_before is not None):
+        raise ValueError("URL section markers require a section name.")
+
     request = Request(url, headers={"User-Agent": "tokenroll/0.1 (+https://github.com/jmcausey/tokenroll)"})
     with urlopen(request, timeout=timeout) as response:
         content_type = response.headers.get_content_type()
@@ -52,8 +93,20 @@ def read_url(url: str, timeout: int = 20) -> tuple[str, str]:
             raise ValueError("Source exceeds the 5 MB retrieval limit.")
         charset = response.headers.get_content_charset() or "utf-8"
         decoded = raw.decode(charset, errors="replace")
+
     if content_type == "text/html":
         parser = _ReadableText()
         parser.feed(decoded)
-        decoded = " ".join(parser.parts)
-    return decoded, url
+        decoded = "".join(parser.parts)
+    decoded = re.sub(r"\s+", " ", decoded).strip()
+
+    source_ref = url
+    if section is not None:
+        decoded = _extract_section(
+            decoded,
+            section=section,
+            start_after=start_after or "",
+            stop_before=stop_before or "",
+        )
+        source_ref = f"{url}#section={section}"
+    return decoded, source_ref

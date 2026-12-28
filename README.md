@@ -46,6 +46,19 @@ location = "news.txt"
 
 For a web page, use `type = "url"` and provide an HTTP or HTTPS URL. The web adapter extracts readable page text; it is not a browser and does not execute JavaScript.
 
+A URL roller can isolate a section by naming it and supplying literal text markers. This keeps site-specific page boundaries in the roller file rather than hardcoding them into TokenRoll:
+
+```toml
+[source]
+type = "url"
+location = "https://example.com/article"
+section = "article-body"
+start_after = "Article begins"
+stop_before = "Related articles"
+```
+
+Both markers are matched case-insensitively after page text is normalized. If either marker is missing, loading fails with a descriptive error instead of silently rolling the whole page.
+
 ## Output object
 
 A `TokenRoll` contains:

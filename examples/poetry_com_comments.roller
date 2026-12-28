@@ -1,0 +1,10 @@
+[roll]
+name = "poetry-com-comments"
+min_token_length = 2
+
+[source]
+type = "url"
+location = "https://www.poetry.com/random.php"
+section = "comments"
+start_after = "Newest Oldest Popular"
+stop_before = "Translation"
