@@ -49,7 +49,7 @@ class RollerFileTests(unittest.TestCase):
             root = Path(directory)
             (root / "source.txt").write_text("Rain covers the window. Wind crosses the valley.", encoding="utf-8")
             (root / "sample.roller").write_text(
-                '[roll]\\nname = "sample"\\ntoken_scope = 5\\n\\n[source]\\ntype = "text"\\nlocation = "source.txt"\\n',
+                '[roll]\nname = "sample"\ntoken_scope = 5\n\n[source]\ntype = "text"\nlocation = "source.txt"\n',
                 encoding="utf-8",
             )
             result = load_roller(root / "sample.roller")
@@ -77,7 +77,7 @@ class RollerFileTests(unittest.TestCase):
     def test_parse_roller_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "sample.roller"
-            path.write_text('[source]\\ntype = "url"\\nlocation = "https://example.com"\\n', encoding="utf-8")
+            path.write_text('[source]\ntype = "url"\nlocation = "https://example.com"\n', encoding="utf-8")
             config = parse_roller_file(path)
         self.assertEqual(config["source"]["type"], "url")
 
@@ -85,18 +85,18 @@ class RollerFileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "shared.roller").write_text(
-                '[request]\\nname = "shared-page"\\ntype = "url"\\nlocation = "https://example.com/random"\\n',
+                '[request]\nname = "shared-page"\ntype = "url"\nlocation = "https://example.com/random"\n',
                 encoding="utf-8",
             )
-            common = '[source]\\ntype = "request"\\nname = "shared-page"\\n'
+            common = '[source]\ntype = "request"\nname = "shared-page"\n'
             (root / "first.roller").write_text(
-                '[roll]\\nname = "first"\\n' + common +
-                'section = "first"\\nstart_after = "FIRST"\\nstop_before = "END"\\n',
+                '[roll]\nname = "first"\n' + common +
+                'section = "first"\nstart_after = "FIRST"\nstop_before = "END"\n',
                 encoding="utf-8",
             )
             (root / "second.roller").write_text(
-                '[roll]\\nname = "second"\\n' + common +
-                'section = "second"\\nstart_after = "SECOND"\\nstop_before = "END"\\n',
+                '[roll]\nname = "second"\n' + common +
+                'section = "second"\nstart_after = "SECOND"\nstop_before = "END"\n',
                 encoding="utf-8",
             )
             with patch("tokenroll.rollerfile.read_url_page", return_value=("FIRST one END SECOND two END", "https://example.com/poem/1")) as fetch:
