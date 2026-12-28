@@ -23,7 +23,7 @@ def _render_text(result) -> str:
         f"- {token.text:<18} count={token.count:<3} syllables={token.syllables}"
         for token in result.tokens
     )
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def main() -> None:
@@ -39,11 +39,7 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        results = load_rollers(
-            args.roller_files,
-            token_scope=args.token_scope,
-            syllable_scope=args.syllable_scope,
-        )
+        results = load_rollers(args.roller_files, token_scope=args.token_scope, syllable_scope=args.syllable_scope)
         if not results:
             parser.error("No consumer roller files were supplied.")
     except (OSError, ValueError, KeyError) as exc:
@@ -55,11 +51,11 @@ def main() -> None:
             indent=2, ensure_ascii=False,
         )
     else:
-        rendered = "\\n\\n".join(_render_text(result) for result in results)
+        rendered = "\n\n".join(_render_text(result) for result in results)
 
     if args.output:
         with open(args.output, "w", encoding="utf-8") as stream:
-            stream.write(rendered + "\\n")
+            stream.write(rendered + "\n")
     else:
         print(rendered)
 
