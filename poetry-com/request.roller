@@ -1,0 +1,4 @@
+[request]
+name = "poetry-com"
+type = "url"
+location = "https://www.poetry.com/random.php"
