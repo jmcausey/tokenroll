@@ -32,7 +32,10 @@ class _ReadableText(HTMLParser):
 
     def handle_data(self, data: str) -> None:
         if not self.depth and data.strip():
+            # Preserve boundaries between adjacent inline elements (e.g. tabs,
+            # labels, and linked text) so section markers remain matchable.
             self.parts.append(data.strip())
+            self.parts.append(" ")
 
 
 def _extract_section(

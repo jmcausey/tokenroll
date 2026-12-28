@@ -4,7 +4,7 @@ from pathlib import Path
 
 from tokenroll import TokenRoll, TokenRoller, load_roller, parse_roller_file
 from tokenroll.linguistics import estimate_syllables, split_ideas, tokenize
-from tokenroll.sources import _extract_section
+from tokenroll.sources import _ReadableText, _extract_section
 
 
 class LinguisticTests(unittest.TestCase):
@@ -68,6 +68,12 @@ class RollerFileTests(unittest.TestCase):
         self.assertEqual(result.name, "sample")
         self.assertLessEqual(len(result.tokens), 5)
         self.assertEqual(len(result.ideas), 2)
+
+    def test_html_extraction_preserves_inline_boundaries(self):
+        parser = _ReadableText()
+        parser.feed("<div><a>Newest</a><a>Oldest</a><a>Popular</a></div>")
+        text = "".join(parser.parts)
+        self.assertIn("Newest Oldest Popular", text)
 
     def test_extract_url_section_between_markers(self):
         source = "header Rate: poem title and lines Font size: footer"
