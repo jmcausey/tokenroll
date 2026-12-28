@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tokenroll import TokenRoll, TokenRoller, load_roll
+from tokenroll import TokenRoll, TokenRoller, load_roller, parse_roller_file
 from tokenroll.linguistics import estimate_syllables, split_ideas, tokenize
 
 
@@ -50,23 +50,30 @@ class RollerTests(unittest.TestCase):
         self.assertEqual(restored.ideas[0].text, "Rain falls.")
 
 
-class TrollFileTests(unittest.TestCase):
-    def test_load_roll_relative_text_source(self):
+class RollerFileTests(unittest.TestCase):
+    def test_load_roller_relative_text_source(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "source.txt").write_text(
                 "Rain covers the window. Wind crosses the valley.",
                 encoding="utf-8",
             )
-            (root / "sample.roll").write_text(
+            (root / "sample.roller").write_text(
                 '[roll]\nname = "sample"\ntoken_scope = 5\n\n'
                 '[source]\ntype = "text"\nlocation = "source.txt"\n',
                 encoding="utf-8",
             )
-            result = load_roll(root / "sample.roll")
+            result = load_roller(root / "sample.roller")
         self.assertEqual(result.name, "sample")
         self.assertLessEqual(len(result.tokens), 5)
         self.assertEqual(len(result.ideas), 2)
+
+    def test_parse_roller_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.roller"
+            path.write_text('[source]\ntype = "url"\nlocation = "https://example.com"\n', encoding="utf-8")
+            config = parse_roller_file(path)
+        self.assertEqual(config["source"]["type"], "url")
 
 
 if __name__ == "__main__":

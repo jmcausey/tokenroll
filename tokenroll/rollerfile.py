@@ -1,4 +1,4 @@
-"""Parse declarative TOML-based .roll (troll) files."""
+"""Parse declarative TOML-based .roller configuration files."""
 
 from __future__ import annotations
 
@@ -11,36 +11,36 @@ from tokenroll.roller import TokenRoller
 from tokenroll.sources import read_text_file, read_url
 
 
-def parse_troll_file(path: str | Path) -> dict[str, Any]:
-    """Load and validate a troll file without executing arbitrary code."""
-    troll_path = Path(path).expanduser().resolve()
-    with troll_path.open("rb") as stream:
+def parse_roller_file(path: str | Path) -> dict[str, Any]:
+    """Load and validate a roller file without executing arbitrary code."""
+    roller_path = Path(path).expanduser().resolve()
+    with roller_path.open("rb") as stream:
         config = tomllib.load(stream)
 
     source = config.get("source", {})
     if source.get("type") not in {"text", "url"}:
-        raise ValueError("Troll file [source].type must be 'text' or 'url'.")
+        raise ValueError("Roller file [source].type must be 'text' or 'url'.")
     if not source.get("location"):
-        raise ValueError("Troll file [source].location is required.")
+        raise ValueError("Roller file [source].location is required.")
 
     roll = config.get("roll", {})
     for key in ("token_scope", "syllable_scope", "min_token_length"):
-        if key in roll and (not isinstance(roll[key], int) or roll[key] < 1):
+        if key in roll and (not isinstance(roll[key], int) or isinstance(roll[key], bool) or roll[key] < 1):
             raise ValueError(f"[roll].{key} must be a positive integer.")
 
     if source["type"] == "text":
-        source["location"] = str((troll_path.parent / source["location"]).resolve())
+        source["location"] = str((roller_path.parent / source["location"]).resolve())
     return config
 
 
-def load_roll(
+def load_roller(
     path: str | Path,
     *,
     token_scope: int | None = None,
     syllable_scope: int | None = None,
 ) -> TokenRoll:
-    """Execute a troll file and return its TokenRoll data object."""
-    config = parse_troll_file(path)
+    """Execute a roller file and return its TokenRoll data object."""
+    config = parse_roller_file(path)
     roll_config = config.get("roll", {})
     source_config = config["source"]
 

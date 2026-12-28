@@ -1,12 +1,11 @@
-"""Command-line interface for troll files and TokenRoll output."""
+"""Command-line interface for roller files and TokenRoll output."""
 
 from __future__ import annotations
 
 import argparse
 import json
-import sys
 
-from tokenroll.trollfile import load_roll
+from tokenroll.rollerfile import load_roller
 
 
 def main() -> None:
@@ -14,7 +13,7 @@ def main() -> None:
         prog="tokenroll",
         description="Retrieve source material and return structured ideas and tokens.",
     )
-    parser.add_argument("troll_file", help="TOML configuration file with a .roll extension")
+    parser.add_argument("roller_file", help="TOML configuration file with a .roller extension")
     parser.add_argument("--token-scope", type=int, help="maximum unique token records")
     parser.add_argument("--syllable-scope", type=int, help="maximum cumulative estimated syllables")
     parser.add_argument("--format", choices=("json", "text"), default="text")
@@ -22,8 +21,8 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        result = load_roll(
-            args.troll_file,
+        result = load_roller(
+            args.roller_file,
             token_scope=args.token_scope,
             syllable_scope=args.syllable_scope,
         )

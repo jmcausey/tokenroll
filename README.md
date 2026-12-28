@@ -1,8 +1,8 @@
 # tokenroll
 
-**tokenroll** is a small, reusable Python module for retrieving source material and rolling it into a structured data object of words and ideas.
+**tokenroll** retrieves source material and rolls it into a structured data object of words and ideas. It is designed as a reusable language-material engine for creative, research, and other applications.
 
-A `.roll` file (a *troll file*) describes where material comes from and how it should be processed. The same roll can be reused with different scopes or by other applications.
+A `.roller` file describes where material comes from and how it should be processed. The same configuration can be reused with different scopes or by other applications.
 
 ```text
 source → retrieve → extract ideas → tokenize → syllabicate → TokenRoll
@@ -22,16 +22,16 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-## Run a roll
+## Run a roller
 
 ```bash
-tokenroll examples/news_sample.roll
-tokenroll examples/news_sample.roll --token-scope 21
-tokenroll examples/news_sample.roll --syllable-scope 19
-tokenroll examples/news_sample.roll --format json --output pool.json
+tokenroll examples/news_sample.roller
+tokenroll examples/news_sample.roller --token-scope 21
+tokenroll examples/news_sample.roller --syllable-scope 19
+tokenroll examples/news_sample.roller --format json --output pool.json
 ```
 
-A roll file is TOML syntax with the `.roll` extension:
+A roller file uses TOML syntax and the `.roller` extension:
 
 ```toml
 [roll]
@@ -44,7 +44,7 @@ type = "text"
 location = "news.txt"
 ```
 
-For a web page, use `type = "url"` and provide an HTTP or HTTPS URL. The first web adapter extracts readable page text; it is not a browser and does not execute JavaScript.
+For a web page, use `type = "url"` and provide an HTTP or HTTPS URL. The web adapter extracts readable page text; it is not a browser and does not execute JavaScript.
 
 ## Output object
 
@@ -55,25 +55,7 @@ A `TokenRoll` contains:
 - **syllable_count** — the sum of syllable estimates across the selected token list.
 - **sources** and **metadata** — provenance and processing settings.
 
-Example shape:
-
-```json
-{
-  "name": "news-headlines",
-  "ideas": [
-    {
-      "text": "A cold front moves across the valley.",
-      "tokens": ["cold", "front", "moves", "across", "valley"]
-    }
-  ],
-  "tokens": [
-    {"text": "valley", "count": 1, "syllables": 2}
-  ],
-  "syllable_count": 2
-}
-```
-
-Counts and syllables are estimates. The initial syllable counter is intentionally lightweight and English-oriented; it should not be treated as a pronunciation dictionary.
+Counts and syllables are estimates. The initial syllable counter is lightweight and English-oriented; it is not a pronunciation dictionary.
 
 ## Scopes
 
@@ -82,23 +64,23 @@ Counts and syllables are estimates. The initial syllable counter is intentionall
 
 These are pool-sizing controls, not poem-meter instructions. A downstream generator can use the returned tokens and syllable metadata to build a 5-7-5, 5-7-7, or other form.
 
-## Troll files
+## Roller files
 
-Troll files are declarative configuration, not executable Python. They describe a source and processing options without requiring users to write a scraper.
+Roller files are declarative TOML configuration, not executable Python. They describe a source and processing options without requiring users to write a scraper.
 
-Supported source types in this release:
+Supported source types:
 
 - `text`: local UTF-8 text file.
 - `url`: HTTP(S) page retrieval and HTML text extraction.
 
-The format is deliberately small for now. Future adapters can add RSS, APIs, structured datasets, and multi-source rolls without changing the output data contract.
+The format is deliberately small for now. Future adapters can add RSS, APIs, structured datasets, and multi-source rollers without changing the output data contract.
 
 ## Python API
 
 ```python
-from tokenroll import load_roll
+from tokenroll import load_roller
 
-pool = load_roll("examples/news_sample.roll")
+pool = load_roller("examples/news_sample.roller")
 print(pool.to_dict())
 ```
 
@@ -121,4 +103,4 @@ pool = TokenRoller().roll_text(
 3. Ideas and tokens remain connected, preserving context.
 4. Scope limits are explicit and reproducible.
 5. Source provenance is retained.
-6. Processing is declarative through troll files; configuration never executes arbitrary code.
+6. Processing is declarative through roller files; configuration never executes arbitrary code.
