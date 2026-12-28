@@ -1,4 +1,5 @@
 # tokenroll
+python module
 scraper retriever that assembles and returns data object of ideas and words
 troll files - instructions for retrieving data. custom file configuration 
   language simplifying the creation of custom scrapers 
