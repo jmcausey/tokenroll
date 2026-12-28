@@ -22,13 +22,13 @@ class _ReadableText(HTMLParser):
         if tag.lower() in self.ignored:
             self.depth += 1
         elif tag.lower() in {"p", "div", "article", "section", "li", "h1", "h2", "h3", "h4", "h5", "br"}:
-            self.parts.append("\\n")
+            self.parts.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() in self.ignored and self.depth:
             self.depth -= 1
         elif tag.lower() in {"p", "div", "article", "section", "li"}:
-            self.parts.append("\\n")
+            self.parts.append("\n")
 
     def handle_data(self, data: str) -> None:
         if not self.depth and data.strip():
@@ -41,12 +41,12 @@ def normalize_page_text(text: str, content_type: str) -> str:
         parser = _ReadableText()
         parser.feed(text)
         text = "".join(parser.parts)
-    return re.sub(r"\\s+", " ", text).strip()
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def extract_section(text: str, *, section: str, start_after: str, stop_before: str) -> str:
     """Extract text between two literal markers, without site-specific rules."""
-    normalized = re.sub(r"\\s+", " ", text)
+    normalized = re.sub(r"\s+", " ", text)
     lowered = normalized.casefold()
     start = lowered.find(start_after.casefold())
     if start < 0:
@@ -92,7 +92,7 @@ def read_url(
     start_after: str | None = None,
     stop_before: str | None = None,
 ) -> tuple[str, str]:
-    """Retrieve a URL and optionally extract a section between text markers."""
+    """Retrieve a URL and optionally extract a section between two text markers."""
     if section is not None and (not start_after or not stop_before):
         raise ValueError("URL section extraction requires both start_after and stop_before markers.")
     if section is None and (start_after is not None or stop_before is not None):
@@ -104,5 +104,4 @@ def read_url(
     return text, source_ref
 
 
-# Backwards-compatible private alias used by existing tests.
 _extract_section = extract_section
