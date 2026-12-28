@@ -6,5 +6,5 @@ min_token_length = 2
 type = "url"
 location = "https://www.poetry.com/random.php"
 section = "comments"
-start_after = "Popular"
-stop_before = "Translation"
+start_after = "Email updates"
+stop_before = "Report Comment"
