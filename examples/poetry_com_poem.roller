@@ -3,8 +3,8 @@ name = "poetry-com-poem"
 min_token_length = 2
 
 [source]
-type = "url"
-location = "https://www.poetry.com/random.php"
+type = "request"
+name = "poetry-com-random"
 section = "poem"
 start_after = "Random New Poems By Title In Poems For Poets"
 stop_before = "Text A A"
