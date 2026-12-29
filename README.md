@@ -79,7 +79,7 @@ tokenroll examples/poetry_com_request.roller \
   examples/poetry_com_comments.roller
 ```
 
-The shared request is fetched once per invocation, and its final URL after redirects is used for source provenance. Request definitions are reusable across any number of consumer rollers supplied in the same invocation. A request definition does not itself produce a TokenRoll.
+The shared request is fetched once per invocation, and its final URL after redirects is retained in each consumer's `TokenRoll.url`. The `sources` list continues to identify the source reference, including a section fragment when applicable. Request definitions are reusable across any number of consumer rollers supplied in the same invocation. A request definition does not itself produce a TokenRoll.
 
 For a standalone URL source, continue using `type = "url"`; it retrieves independently. Request definitions currently support URL retrieval.
 
@@ -108,6 +108,7 @@ A `TokenRoll` contains:
 
 - **ideas** — sentence-sized ideas extracted from the source, with their tokens and source reference.
 - **tokens** — normalized unique words, frequency, estimated syllable count, and the ideas in which they occur.
+- **url** — the final URL of a fetched web page after redirects; `None` for non-URL sources.
 - **syllable_count** — the sum of syllable estimates across the selected token list.
 - **sources** and **metadata** — provenance and processing settings.
 
@@ -143,6 +144,7 @@ poetry_pools = load_rollers([
     "examples/poetry_com_poem.roller",
     "examples/poetry_com_comments.roller",
 ])
+print(pool.url)
 ```
 
 Or construct a roll programmatically:
@@ -153,6 +155,7 @@ from tokenroll import TokenRoller
 pool = TokenRoller().roll_text(
     "Rain covers the window. The river rises.",
     name="weather-notes",
+    url="https://example.com/field-notes",
     token_scope=12,
 )
 ```

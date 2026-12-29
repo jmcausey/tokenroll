@@ -62,12 +62,14 @@ def parse_roller_file(path: str | Path) -> dict[str, Any]:
 
 
 def _roll_from_text(config: dict[str, Any], path: str | Path, text: str, source_ref: str,
-                    token_scope: int | None, syllable_scope: int | None) -> TokenRoll:
+                    token_scope: int | None, syllable_scope: int | None,
+                    url: str | None = None) -> TokenRoll:
     roll_config = config.get("roll", {})
     return TokenRoller().roll_text(
         text,
         name=roll_config.get("name", Path(path).stem),
         source=source_ref,
+        url=url,
         token_scope=token_scope if token_scope is not None else roll_config.get("token_scope"),
         syllable_scope=syllable_scope if syllable_scope is not None else roll_config.get("syllable_scope"),
         min_token_length=roll_config.get("min_token_length", 2),
@@ -98,13 +100,18 @@ def load_rollers(
         if "request" in config:
             continue
         source = config["source"]
+        url: str | None = None
         if source["type"] == "text":
             text, source_ref = read_text_file(source["location"])
         elif source["type"] == "url":
-            text, source_ref = read_url(
-                source["location"], section=source.get("section"),
-                start_after=source.get("start_after"), stop_before=source.get("stop_before"),
-            )
+            text, url = read_url_page(source["location"])
+            source_ref = url
+            if source.get("section") is not None:
+                text = extract_section(
+                    text, section=source["section"],
+                    start_after=source["start_after"], stop_before=source["stop_before"],
+                )
+                source_ref = f"{url}#section={source['section']}"
         else:
             request_name = source["name"]
             if request_name not in requests:
@@ -112,14 +119,15 @@ def load_rollers(
             if request_name not in fetched:
                 request = requests[request_name]
                 fetched[request_name] = read_url_page(request["location"])
-            text, source_ref = fetched[request_name]
+            text, url = fetched[request_name]
+            source_ref = url
             if source.get("section") is not None:
                 text = extract_section(
                     text, section=source["section"],
                     start_after=source["start_after"], stop_before=source["stop_before"],
                 )
-                source_ref = f"{source_ref}#section={source['section']}"
-        results.append(_roll_from_text(config, path, text, source_ref, token_scope, syllable_scope))
+                source_ref = f"{url}#section={source['section']}"
+        results.append(_roll_from_text(config, path, text, source_ref, token_scope, syllable_scope, url))
     return results
 
 

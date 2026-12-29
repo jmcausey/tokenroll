@@ -36,6 +36,7 @@ class TokenRoll:
     ideas: list[Idea] = field(default_factory=list)
     tokens: list[Token] = field(default_factory=list)
     sources: list[str] = field(default_factory=list)
+    url: str | None = None
     syllable_count: int = 0
     metadata: dict[str, Any] = field(default_factory=dict)
     schema_version: str = "1.0"
@@ -50,6 +51,7 @@ class TokenRoll:
             ideas=[Idea(**item) for item in data.get("ideas", [])],
             tokens=[Token(**item) for item in data.get("tokens", [])],
             sources=data.get("sources", []),
+            url=data.get("url"),
             syllable_count=data.get("syllable_count", 0),
             metadata=data.get("metadata", {}),
             schema_version=data.get("schema_version", "1.0"),

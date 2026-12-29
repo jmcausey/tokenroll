@@ -38,10 +38,11 @@ class RollerTests(unittest.TestCase):
         self.assertLessEqual(result.syllable_count, 2)
 
     def test_json_round_trip(self):
-        result = TokenRoller().roll_text("Rain falls.", name="test")
+        result = TokenRoller().roll_text("Rain falls.", name="test", url="https://example.com/page")
         restored = TokenRoll.from_dict(result.to_dict())
         self.assertEqual(restored.name, "test")
         self.assertEqual(restored.ideas[0].text, "Rain falls.")
+        self.assertEqual(restored.url, "https://example.com/page")
 
 
 class GeneratorTests(unittest.TestCase):
@@ -79,6 +80,7 @@ class RollerFileTests(unittest.TestCase):
         self.assertEqual(result.name, "sample")
         self.assertLessEqual(len(result.tokens), 5)
         self.assertEqual(len(result.ideas), 2)
+        self.assertIsNone(result.url)
 
     def test_html_extraction_preserves_inline_boundaries(self):
         parser = _ReadableText()
@@ -126,6 +128,8 @@ class RollerFileTests(unittest.TestCase):
                 results = load_rollers([root / "shared.roller", root / "first.roller", root / "second.roller"])
         self.assertEqual(fetch.call_count, 1)
         self.assertEqual([result.name for result in results], ["first", "second"])
+        self.assertEqual(results[0].url, "https://example.com/poem/1")
+        self.assertEqual(results[1].url, "https://example.com/poem/1")
         self.assertIn("one", results[0].ideas[0].text)
         self.assertIn("two", results[1].ideas[0].text)
 

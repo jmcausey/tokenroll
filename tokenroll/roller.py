@@ -18,6 +18,7 @@ class TokenRoller:
         *,
         name: str = "untitled",
         source: str = "inline",
+        url: str | None = None,
         token_scope: int | None = None,
         syllable_scope: int | None = None,
         min_token_length: int = 2,
@@ -70,6 +71,7 @@ class TokenRoller:
             ideas=ideas,
             tokens=selected,
             sources=[source],
+            url=url,
             syllable_count=used_syllables,
             metadata={
                 "token_scope": token_scope,
